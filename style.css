@@ -2704,3 +2704,44 @@ button:not(:disabled):active{transition-duration:.08s}
     padding:6px 16px!important;min-height:0!important}
   #rotationCard .rotation-travaux{margin:0 0 0 auto!important;padding:0!important;border:0!important;min-height:0!important;width:auto!important;flex:0 0 auto}
 }
+
+/* =====================================================================
+   Finition (passe « unslop ») : bandeau neutre, libellés en minuscules,
+   événements à filet de couleur, colonnes PC resserrées
+   ===================================================================== */
+/* 1. Bandeau En poste / Ensuite : fond neutre, la couleur reste sur la pastille RM/RA/RN */
+.hero + .rotation-strip:not(.hidden){background:var(--surface)!important}
+.hero.hero-joined .hero-art::before{background:var(--surface)!important}
+
+/* 2. Petits titres : minuscules normales, plus de capitales espacées */
+.theme-label,.tw-rowh,.tw-card header,.field label,.employee-result-group-label,.rotation-tag,
+.upcoming-kicker,.st-lab,.st-kpi small,.pv-panel-sep,.pv-panel-group,.pv-group .pv-name-inner,
+.day-detail-team strong,.st-block h3,.leave-num small,.leave-facts dt,.search-sec,
+#upcomingEventsCard .upcoming-head strong,#rotationCard .rotation-tag{
+  text-transform:none!important;letter-spacing:0!important;font-weight:600!important}
+.theme-label,.field label,.employee-result-group-label,.upcoming-kicker,.st-lab,.pv-panel-sep,
+.pv-panel-group,.pv-group .pv-name-inner,.day-detail-team strong,.search-sec,.leave-facts dt{font-size:11px!important}
+.rotation-tag,#rotationCard .rotation-tag{font-size:10.5px!important}
+#upcomingEventsCard .upcoming-head strong{font-size:12px!important}
+
+/* 3. 30 prochains jours : carte neutre + filet et icône de la couleur du type */
+#upcomingEvents .upcoming-item{background:var(--surface)!important;border:0!important;
+  box-shadow:inset 3px 0 0 var(--ev-ink,var(--line-strong)),0 0 0 1px var(--line)!important}
+#upcomingEvents .upcoming-item.upcoming-rotation{--ev-ink:var(--c-rm-ink)}
+#upcomingEvents .upcoming-item.upcoming-vacation{--ev-ink:var(--c-va-ink)}
+#upcomingEvents .upcoming-item.upcoming-training{--ev-ink:var(--c-ra-ink)}
+#upcomingEvents .upcoming-item.upcoming-medical{--ev-ink:var(--c-en-ink)}
+#upcomingEvents .upcoming-item.upcoming-piquet{--ev-ink:var(--c-piq-ink)}
+#upcomingEvents .upcoming-item.upcoming-travaux{--ev-ink:var(--signal)}
+#upcomingEvents .upcoming-item .upcoming-icon{color:var(--ev-ink,var(--muted))!important}
+#upcomingEvents .upcoming-item.upcoming-comment .upcoming-icon{color:var(--muted)!important}
+
+@media (min-width:701px){
+  /* 4. Semaine : le détail suit le libellé au lieu d'être rejeté au milieu */
+  .week-shift,.week-shift:not([class*="code-"]){grid-template-columns:200px minmax(120px,220px) minmax(0,1fr) auto!important;column-gap:16px!important}
+  /* 5. Semaine / Mois / Année : largeur du contenu, centré */
+  main.main-card .tabs{width:max-content;grid-template-columns:repeat(3,112px)!important;margin-left:auto;margin-right:auto}
+}
+
+/* 6. Codes du planning : vraie icône au trait */
+.legend-summary .ls-ico{display:inline-block;vertical-align:-3px;margin-right:6px;color:var(--muted)}

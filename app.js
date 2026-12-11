@@ -817,7 +817,7 @@ function populateEmployees(filter=''){
 function updateEmployeePicker(){
   const employee=selectedEmployee();
   if(!employee){
-    $('employeePickerName').textContent='Choisir une personne';
+    $('employeePickerName').textContent='Choisir ton nom';
     $('employeePickerAvatar').textContent='—';
     populateEmployees($('employeeSearch').value);
     return;
@@ -4642,7 +4642,7 @@ function updateLegendVisibility(codes){
   }
 
   details.classList.remove('hidden');
-  summary.textContent='ⓘ Codes du planning';
+  summary.innerHTML='<svg class="ls-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg>Codes du planning';
 }
 
 function renderLegend(e){
