@@ -376,16 +376,25 @@ function renderLeaveCard(emp){
 // propres à chaque année (yyyy-mm-dd), aucun risque de collision entre elles.
 function mergeEmployeesByName(perYearData){
   const byName=new Map();
+  const currentYear=new Date().getFullYear();
 
-  for(const data of perYearData){
+  for(const {year,data} of perYearData){
     for(const emp of data.employees){
       const key=emp.name.toLocaleUpperCase('fr');
       if(!byName.has(key)){
-        byName.set(key,{id:emp.id,name:emp.name,category:'',schedule:{},comments:{},leaves:{},timeCat:''});
+        byName.set(key,{id:emp.id,name:emp.name,category:'',schedule:{},comments:{},leaves:{},timeCat:'',years:[]});
       }
       const merged=byName.get(key);
-      // Fichiers triés par année croissante : la catégorie la plus récente l'emporte.
-      if(emp.category)merged.category=emp.category;
+      // Années où la personne est visible dans l'Excel : masquée en 2027 mais
+      // visible en 2026 => absente des vues 2027 (voir empInYears).
+      if(year&&!merged.years.includes(year))merged.years.push(year);
+      // Catégorie : celle de l'année en cours en priorité (un changement
+      // d'équipe prévu l'an prochain ne modifie pas l'affichage d'aujourd'hui),
+      // sinon la plus récente.
+      if(emp.category&&(year===currentYear||!merged.categoryFromCurrent)){
+        merged.category=emp.category;
+        if(year===currentYear)merged.categoryFromCurrent=true;
+      }
       if(emp.leave&&emp.leave.year)merged.leaves[emp.leave.year]=emp.leave;
       if(emp.timeCat)merged.timeCat=emp.timeCat;
       Object.assign(merged.schedule,emp.schedule);
@@ -402,8 +411,10 @@ function mergeEmployeesByName(perYearData){
   return out;
 }
 
+// Travaux d'une année publiée seule (sans son planning), voir loadPlanning.
+let planningExtraTravaux=[];
 function combinePlannings(perYearData){
-  const employees=mergeEmployeesByName(perYearData.map(p=>p.data));
+  const employees=mergeEmployeesByName(perYearData);
 
   const currentYear=new Date().getFullYear();
   const currentYearEntry=perYearData.find(p=>p.year===currentYear);
@@ -419,7 +430,7 @@ function combinePlannings(perYearData){
     dateCount:perYearData.reduce((sum,p)=>sum+p.data.dateCount,0),
     // La période de travaux est une donnée globale (pas propre à une année) :
     // on prend la première publication qui en contient une.
-    travaux:(()=>{ const t=todayISO(),all=perYearData.map(p=>p.data.travaux).filter(Boolean); return all.filter(x=>x.end>=t).sort((a,b)=>a.start<b.start?-1:1)[0]||all[0]||null; })(),
+    travaux:(()=>{ const t=todayISO(),all=[...perYearData.map(p=>p.data.travaux),...planningExtraTravaux].filter(Boolean); return all.filter(x=>x.end>=t).sort((a,b)=>a.start<b.start?-1:1)[0]||all[0]||null; })(),
     // Années réellement publiées : l'année suivante n'est navigable que si
     // son fichier existe (publié après « Libérer » dans l'Excel).
     years:perYearData.map(p=>p.year),
@@ -578,6 +589,19 @@ async function loadPlanning(preserve=true){
     }));
 
     const valid=fetched.filter(Boolean).sort((a,b)=>a.year-b.year);
+
+    // Année suivante pas encore libérée : ses dates de travaux sont publiées
+    // à part (travaux-<année>.json) pour être annoncées quand même.
+    const extraTravaux=[];
+    await Promise.all(years.filter(y=>y>curYear&&!valid.some(v=>v.year===y)).map(async y=>{
+      try{
+        const r=await fetch(`travaux-${y}.json?v=${Date.now()}`,{cache:'no-store',headers:{'Accept':'application/json'}});
+        if(!r.ok)return;
+        const t=normalizeTravaux((await r.json()).travaux);
+        if(t)extraTravaux.push(t);
+      }catch(e){ /* facultatif */ }
+    }));
+    planningExtraTravaux=extraTravaux;
 
     // Une année suivante pas encore publiée (ex. 2027 avant que le fichier
     // existe) ne doit jamais générer d'erreur -- seule l'absence de l'année
@@ -3054,8 +3078,24 @@ const CMP_LEVEL_LABEL={full:'Présent 4 jours ou plus',reserve:'Piquet',partial:
 
 // Groupes (catégories) dans l'ordre d'affichage : métiers d'abord, puis
 // Équipes / Admin. / Cadres.
+// La personne est-elle dans le classeur de l'une de ces années ? Une année
+// pas (encore) publiée ne masque personne.
+function empInYears(emp,years){
+  const loaded=planning&&Array.isArray(planning.years)?planning.years:null;
+  if(!loaded||!Array.isArray(emp.years)||!emp.years.length)return true;
+  return years.some(y=>!loaded.includes(y)||emp.years.includes(y));
+}
+function cmpPeriodYears(){
+  if(cmp.scale==='year')return [cmp.date.getFullYear()];
+  try{ return [...new Set(cmpColumns().cols.map(c=>Number(String(c.iso).slice(0,4))))]; }
+  catch(e){ return [cmp.date.getFullYear()]; }
+}
 function cmpGroupsOrdered(){
-  return presenceGroups(true).sort((a,b)=>
+  const years=cmpPeriodYears();
+  return presenceGroups(true)
+    .map(g=>({name:g.name,people:g.people.filter(e=>empInYears(e,years))}))
+    .filter(g=>g.people.length)
+    .sort((a,b)=>
     (isPresenceExcludedCategory(a.people[0])?1:0)-(isPresenceExcludedCategory(b.people[0])?1:0));
 }
 
