@@ -556,7 +556,9 @@ async function loadPlanning(preserve=true){
     const curYear=new Date().getFullYear();
     let missing={};try{missing=JSON.parse(localStorage.getItem('planningMissingYears')||'{}')||{};}catch(e){}
     const fetched=await Promise.all(years.map(async year=>{
-      if(year!==curYear&&missing[year]&&Date.now()-missing[year]<86400000)return null;
+      // Seules les archives (années passées) attendent un jour : l'année
+      // suivante est redemandée à chaque ouverture, pour apparaître dès sa publication.
+      if(year<curYear&&missing[year]&&Date.now()-missing[year]<86400000)return null;
       try{
         const response=await fetch(`${DATA_FILE_PREFIX}${year}${DATA_FILE_SUFFIX}?v=${Date.now()}`,{
           cache:'no-store',
