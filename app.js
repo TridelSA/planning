@@ -420,6 +420,9 @@ function combinePlannings(perYearData){
     // La période de travaux est une donnée globale (pas propre à une année) :
     // on prend la première publication qui en contient une.
     travaux:(()=>{ const t=todayISO(),all=perYearData.map(p=>p.data.travaux).filter(Boolean); return all.filter(x=>x.end>=t).sort((a,b)=>a.start<b.start?-1:1)[0]||all[0]||null; })(),
+    // Années réellement publiées : l'année suivante n'est navigable que si
+    // son fichier existe (publié après « Libérer » dans l'Excel).
+    years:perYearData.map(p=>p.year),
     employees
   };
 }
@@ -1986,14 +1989,15 @@ function selectedEmployee(){
 function mondayOf(date){const d=new Date(date);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);d.setHours(0,0,0,0);return d}
 function isoWeek(date){const d=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));const day=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-day);const start=new Date(Date.UTC(d.getUTCFullYear(),0,1));return Math.ceil((((d-start)/86400000)+1)/7)}
 
-// Plage de navigation autorisée : 1 mois avant aujourd'hui, jusqu'à la fin de l'année
-// (fin de l'année suivante à partir de décembre).
+// Plage de navigation autorisée : 1 mois avant aujourd'hui, jusqu'à la fin de
+// la dernière année publiée. L'année suivante n'apparaît que lorsque son fichier
+// existe : c'est le bouton « Libérer » de l'Excel qui autorise sa publication
+// (plus de date fixe au 1er décembre).
 function navBounds(){
   const min=new Date();min.setHours(0,0,0,0);min.setMonth(min.getMonth()-1);
-  // Confidentialité : le planning de l'année suivante n'est affiché qu'à partir
-  // de décembre (même s'il est publié plus tôt). Avant, la limite est le 31 décembre.
   const now=new Date();
-  const lastYear=now.getMonth()===11?now.getFullYear()+1:now.getFullYear();
+  const published=(planning&&Array.isArray(planning.years))?planning.years:[];
+  const lastYear=Math.max(now.getFullYear(),...published.filter(y=>y<=now.getFullYear()+1));
   const max=new Date(lastYear,11,31);
   return {min,max};
 }
@@ -2002,11 +2006,12 @@ function navBounds(){
 // couvrent la vraie plage de navigation (mêmes bornes que navBounds), pour
 // ne jamais aller chercher plus de fichiers que nécessaire.
 function neededPublicationYears(){
-  const {min,max}=navBounds();
+  const {min}=navBounds();
   const years=new Set();
   // L'année précédente (archive, optionnelle) sert aux statistiques et à
-  // Comparer ; son absence est ignorée sans erreur.
-  for(let y=min.getFullYear()-1;y<=max.getFullYear();y++)years.add(y);
+  // Comparer ; son absence est ignorée sans erreur. L'année suivante est
+  // toujours demandée : elle n'existe qu'une fois libérée depuis l'Excel.
+  for(let y=min.getFullYear()-1;y<=new Date().getFullYear()+1;y++)years.add(y);
   return [...years].sort((a,b)=>a-b);
 }
 
