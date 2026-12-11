@@ -5208,7 +5208,7 @@ function buildPersonalICS(emp,opts){
       ?[`DTSTART;VALUE=DATE:${calendarDateOnly(d.start)}`,`DTEND;VALUE=DATE:${calendarDateOnly(d.end)}`]
       :[`DTSTART;TZID=Europe/Zurich:${calendarLocalDateTime(d.start)}`,`DTEND;TZID=Europe/Zurich:${calendarLocalDateTime(d.end)}`];
     n++;lines.push('BEGIN:VEVENT',`UID:${it.ev.type}-${isoDate(d.start)}-${emp.id}@planning.tridelsa.ch`,`DTSTAMP:${stamp}`,...when,
-      `SUMMARY:${escapeICS(it.icon+' '+it.short)}`,`DESCRIPTION:${escapeICS(desc)}`,
+      `SUMMARY:${escapeICS(it.icon+' '+it.short+(it.days>1?` · ${it.days} jours`:''))}`,`DESCRIPTION:${escapeICS(desc)}`,
       ...(d.location?[`LOCATION:${escapeICS(d.location)}`]:[]),
       (it.kind==='piquets'||it.kind==='rotations')?'TRANSP:OPAQUE':'TRANSP:TRANSPARENT',
       ...(d.allDay?alarm(`${it.short} demain`,'-PT6H')
