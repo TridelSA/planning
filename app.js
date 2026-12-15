@@ -41,8 +41,6 @@ const safeCode=v=>v==null?'':String(v).trim().toUpperCase();
 const classFor=code=>code?`code-${code.replace(/[^A-Z0-9_-]/g,'')}`:'code-off';
 
 const ROTATION_CODES=['RM','RA','RN'];
-const TEAM_BAND_COLORS={RM:'#E3E0FF',RA:'#D9EDFF',RN:'#FFEDCF'};
-const TEAM_BAND_EMPTY='#F1F4F7';
 const LEGEND_ORDER=[
   'RM','RA','RN','PIQ','R','VA','VJ','HOR','HSR','FE','PC','PI','EM','RF','PO','CA','GR','EN','MI','AN','AP','PR','MS','MC','NS','PA','DE','DL','DC','JT'
 ];
@@ -94,28 +92,10 @@ function swissHolidayName(dISO){
 // cellule "Travaux" suivie de 2 dates — voir normalizeTravaux()).
 // ==========================================================
 
-// APERÇU TEMPORAIRE — uniquement pour visualiser le rendu avant que le
-// fichier Excel ne publie de vraies dates de travaux. Dès qu'une période
-// valide est publiée (planning.travaux), elle prend systématiquement le
-// dessus sur cette liste (voir travauxPeriod() ci-dessous). Si l'aperçu
-// de l'année en cours est dépassé, on passe automatiquement à celui de
-// l'année suivante listé ici ; si aucun n'est encore disponible, rien ne
-// s'affiche. À retirer une fois les vraies dates publiées par Excel.
-const TRAVAUX_APERCU=[
-  {start:'2026-05-17', end:'2026-06-17'},
-  {start:'2027-05-17', end:'2027-06-20'}
-];
-
-function travauxApercu(){
-  const todayIso=todayISO();
-  return TRAVAUX_APERCU.find(t=>t.end>=todayIso)||null;
-}
-
 function travauxPeriod(){
-  // Période publiée par Excel, si elle n'est pas déjà terminée ; sinon la prochaine connue.
+  // Période publiée par Excel (onglet « jours fériés »), si elle n'est pas déjà terminée.
   const t=planning.travaux;
-  if(t && t.start && t.end && t.end>=todayISO())return t;
-  return travauxApercu();
+  return t && t.start && t.end && t.end>=todayISO() ? t : null;
 }
 
 function isInTravaux(dISO){
@@ -407,7 +387,6 @@ function mergeEmployeesByName(perYearData){
   // publication croissantes (voir boucle ci-dessus), donc aucun tri
   // alphabétique ici.
   const out=[...byName.values()];
-  for(const e of out){ if(!e.category)e.category=CATEGORY_FALLBACK[e.name.trim().toUpperCase()]||''; }
   return out;
 }
 
@@ -907,9 +886,6 @@ function parseLocalISO(dateISO){
   return new Date(y,m-1,d);
 }
 
-function daysBetweenInclusive(a,b){
-  return Math.round((b-a)/86400000)+1;
-}
 
 function formatShortDate(d){
   return d.toLocaleDateString('fr-CH',{day:'2-digit',month:'2-digit'});
@@ -923,12 +899,6 @@ function formatLongDate(d){
   return d.toLocaleDateString('fr-CH',{weekday:'short',day:'numeric',month:'short'});
 }
 
-function commentCategory(text){
-  const t=String(text||'').toLocaleLowerCase('fr');
-  if(t.includes('formation'))return 'training';
-  if(t.includes('médecin du travail') || t.includes('medecin du travail') || t.includes('médecin travail') || t.includes('medecin travail'))return 'medical';
-  return 'comment';
-}
 
 
 function normalizeEventText(value){
@@ -937,11 +907,6 @@ function normalizeEventText(value){
     .trim();
 }
 
-function parseClockToken(token){
-  const m=String(token||'').match(/\b([01]?\d|2[0-3])\s*(?:[:hH.](?:\s*([0-5]\d))?)?\b/);
-  if(!m)return null;
-  return {hour:Number(m[1]),minute:Number(m[2]||0)};
-}
 
 function extractAppointmentTimes(text){
   const value=normalizeEventText(text);
@@ -2196,19 +2161,6 @@ function attachDayClickHandlers(){
   });
 }
 
-// ==========================================================
-// Planning d'équipe annuel (qui est en rotation matin / après-midi / nuit,
-// jour par jour, toute l'année) -- vue supplémentaire, indépendante de
-// l'employé sélectionné, accessible via le bouton discret dans l'en-tête.
-// ==========================================================
-function teamCellStyle(counts){
-  const bg=[
-    counts[0]>0?'var(--tm-rm)':'var(--c-off-bg)',
-    counts[1]>0?'var(--tm-ra)':'var(--c-off-bg)',
-    counts[2]>0?'var(--tm-rn)':'var(--c-off-bg)'
-  ];
-  return `background:linear-gradient(90deg,${bg[0]} 0%,${bg[0]} 30%,${bg[1]} 36%,${bg[1]} 64%,${bg[2]} 70%,${bg[2]} 100%)`;
-}
 
 function teamCountsFor(dISO){
   return ROTATION_CODES.map(code=>teamFor(dISO,code).filter(e=>!isVacantEmployee(e.name)).length);
@@ -2761,9 +2713,6 @@ function setPage(page){
   pageTransitionRun(pageTrans);
 }
 
-function toggleTeamView(){ setPage(state.teamMode?'individual':'team'); }
-function openTeamView(){ setPage('team'); }
-function closeTeamView(){ setPage('individual'); }
 
 
 // ==========================================================
@@ -2804,8 +2753,6 @@ const CATEGORY_LABELS={
 // permanence, sans bouton ni case pour les révéler).
 const PRESENCE_EXCLUDED_CATEGORIES=new Set(['Equipe 1','Equipe 2','Equipe 3','Equipe 4','Equipe 5','Admin.','Cadres']);
 
-// Secours : catégories connues (dernière publication complète) si le JSON arrive sans catégorie.
-const CATEGORY_FALLBACK={"AQUILLON":"Equipe 1","HODZIC":"Equipe 1","MIGUEL":"Equipe 1","DUC":"Equipe 2","IONITA":"Equipe 2","YILDIRIM":"Equipe 2","GARCIA":"Equipe 3","FELISBERTO":"Equipe 3","BRAHIMI":"Equipe 3","SIMONIN":"Equipe 4","LAUNAZ":"Equipe 4","NAHOUNOU":"Equipe 4","MERMOUD":"Equipe 5","SERRANO":"Equipe 5","DA ROCHA":"Equipe 5","LUCAS COUTO":"Elect","RAUSIS":"Autom.","PACHE":"Autom.","DURGNIAT":"Mécanique","PINTO":"Mécanique","CHAMBAZ":"Mécanique","LIMA":"Mécanique","MEYER":"Mécanique","BURGENER":"Intendance","AFONSO":"Intendance","DUFAUX":"Intendance","MONTHE VERRILLI":"Intendance","COLOMA":"Intendance","DE JESUS MARQUES LUIS":"Intendance","PAIVA":"Chauffeurs-grutiers","MAGES":"Chauffeurs-grutiers","DUARTE MACHADO":"Chauffeurs-grutiers","PEREIRA":"Chauffeurs-grutiers","ROBERT":"Chauffeurs-grutiers","BRUESCH":"Chauffeurs-grutiers","ANTIC":"Chauffeurs-grutiers","GRAVELHO":"Chauffeurs-grutiers","PEDROSA":"Chauffeurs-grutiers","MARQUES":"Admin.","ROPRAZ":"Admin.","SAFAR":"Admin.","PITTET":"Admin.","CARRASCO":"Admin.","GALLIKER":"Admin.","MORIER":"Admin.","VAUCHER":"Cadres","GUEX":"Cadres","FONTANNAZ":"Cadres","ANUSCA":"Cadres","GAUSSEN":"Cadres","GONTHIER":"Cadres","BONNANT":"Cadres","MUHAXHERI":"Cadres","WUTHRICH":"Cadres","SCHNEIDER":"Cadres","UMUHIRE":"Cadres","ZERMATTEN":"Cadres"};
 // Comparaison tolérante (casse, accents, espaces, point final) : « Mécanique »,
 // « mecanique » ou « Autom » doivent tomber dans le bon groupe.
 function categoryKey(raw){
@@ -2833,10 +2780,6 @@ function savePresenceTitles(){
 }
 
 function presencePersonKey(emp){ return cleanEmployeeName(emp.name).toLocaleUpperCase('fr'); }
-function rowNumberOf(emp){
-  const match=String(emp.id||'').match(/(\d+)/);
-  return match?Number(match[1]):Infinity;
-}
 
 // Groupe (titre affiché) de la personne, d'après la catégorie publiée par
 // Excel. Une personne sans catégorie publiée (classeur pas encore republié
@@ -3018,10 +2961,6 @@ function saveCmp(){
 }
 
 const cmpHas=(emp,iso)=>Object.prototype.hasOwnProperty.call(emp.schedule,iso);
-function cmpIsPresent(emp,iso){
-  const code=safeCode(emp.schedule[iso]);
-  return PRESENCE_CODES.has(code)||PRESENCE_RESERVE_CODES.has(code);
-}
 // Colonnes de la période affichée.
 function cmpColumns(){
   const today=todayISO();
@@ -3074,7 +3013,6 @@ function cmpShift(dir){
   renderCompareView();
 }
 
-const CMP_LEVEL_LABEL={full:'Présent 4 jours ou plus',reserve:'Piquet',partial:'Présent 1 à 3 jours',absent:'Aucun jour présent',none:'Pas de données'};
 
 // Groupes (catégories) dans l'ordre d'affichage : métiers d'abord, puis
 // Équipes / Admin. / Cadres.
@@ -3713,7 +3651,6 @@ function saveSt(){ try{ localStorage.setItem(ST_KEY,JSON.stringify({month:st.mon
 function stCompute(emp){
   const year=String(stYear());
   const months=Array.from({length:12},()=>({}));
-  const piqDays={weekend:0,total:0};
   for(const [iso,raw] of Object.entries(emp.schedule||{})){
     if(!iso.startsWith(year+'-'))continue;
     const code=safeCode(raw);
@@ -4448,7 +4385,6 @@ function renderRotationWidget(){
   // Le dégradé de fond reprend la couleur du code actuellement en poste
   // (RM/RA/RN), au lieu d'une teinte fixe.
   const TINT_VAR_BY_CODE={RM:'--c-rm-bg',RA:'--c-ra-bg',RN:'--c-rn-bg'};
-  const tintVar=TINT_VAR_BY_CODE[nowData.code];
   const tintOf=code=>TINT_VAR_BY_CODE[code]?`var(${TINT_VAR_BY_CODE[code]})`:'var(--signal-tint)';
   card.style.setProperty('--rotation-tint',tintOf(nowData.code));
   card.style.setProperty('--rotation-tint-next',tintOf(nextData.code));
@@ -4554,7 +4490,6 @@ function renderWeek(e){
   const schoolCount={};
   for(let i=0;i<7;i++){ const dd=new Date(start);dd.setDate(start.getDate()+i); const nm=schoolHolidayName(isoDate(dd)); if(nm)schoolCount[nm]=(schoolCount[nm]||0)+1; }
   const schoolTop=Object.entries(schoolCount).sort((a,b)=>b[1]-a[1])[0];
-  const schoolNote=schoolTop&&schoolTop[1]>=3?schoolTop[0]:'';
   const wkIsos=Array.from({length:7},(_,i)=>{const dd=new Date(start);dd.setDate(start.getDate()+i);return isoDate(dd);});
   let h=`<div class="week-board">`;
   for(let i=0;i<7;i++){
@@ -5045,11 +4980,6 @@ document.addEventListener('click',e=>{
   else if(e.target.closest('[data-open-who]')){ openWhoModal(); }
   else if(e.target.closest('[data-open-ics]')){ openIcsModal(); }
 });
-// --- Outils : « Qui est là », export calendrier, prochain événement ---
-function toolsHTML(){
-  const ic=(d)=>`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  return '';
-}
 
 function ensureToolModal(id,title,subtitle){
   let b=document.getElementById(id);
