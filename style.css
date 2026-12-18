@@ -18,19 +18,19 @@
   --rotation-sep:#F5D6BC;
 
   /* Familles de codes de planning — couleurs d'origine restaurées */
-  --c-rm-bg:#E3E0FF;--c-rm-ink:#4545AA;
-  --c-ra-bg:#D9EDFF;--c-ra-ink:#175F99;
-  --c-rn-bg:#FFEDCF;--c-rn-ink:#965500;
-  --c-piq-bg:#EADFF8;--c-piq-ink:#63428E;
-  --c-va-bg:#FFDCE0;--c-va-ink:#982733;
-  --c-hor-bg:#FFF8BF;--c-hor-ink:#746300;
-  --c-rf-bg:#FFF9C9;--c-rf-ink:#C84455;
-  --c-ca-bg:#FFE8B5;--c-ca-ink:#805600;
-  --c-gr-bg:#D9F0FA;--c-gr-ink:#23647E;
-  --c-en-bg:#E5F6D7;--c-en-ink:#3D6B28;
-  --c-r-bg:#DDF6E8;--c-r-ink:#17623C;
-  --c-off-bg:#F1F4F7;--c-off-ink:#7D8796;
-  --c-misc-bg:#F5F7F9;--c-misc-ink:#4E5968;
+  --c-rm-bg:#CCC0DA;--c-rm-ink:#2B1F66;
+  --c-ra-bg:#B8DDF8;--c-ra-ink:#0E4C80;
+  --c-rn-bg:#FFD898;--c-rn-ink:#7A4300;
+  --c-piq-bg:#E8C6EE;--c-piq-ink:#6A2A78;
+  --c-va-bg:#FFC2C9;--c-va-ink:#8A1C2A;
+  --c-hor-bg:#FFEE94;--c-hor-ink:#665600;
+  --c-rf-bg:#FFF09E;--c-rf-ink:#B0303F;
+  --c-ca-bg:#FFD685;--c-ca-ink:#6E4800;
+  --c-gr-bg:#BCE3F4;--c-gr-ink:#145870;
+  --c-en-bg:#D2ECBA;--c-en-ink:#2F5A1C;
+  --c-r-bg:#BFEBD1;--c-r-ink:#12553A;
+  --c-off-bg:#E6EBEF;--c-off-ink:#667080;
+  --c-misc-bg:#EAEEF1;--c-misc-ink:#3F4A58;
 
   --radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:22px;
   --shadow-card:0 1px 2px rgba(16,31,54,.04), 0 14px 30px -10px rgba(16,31,54,.12);
@@ -62,19 +62,19 @@
   --outside-bg:#131A16;--empty-ink:#4C5A52;
   --rotation-sep:#4A3724;
 
-  --c-rm-bg:#2B2A5E;--c-rm-ink:#C3C0FF;
-  --c-ra-bg:#17364F;--c-ra-ink:#9CD0FF;
-  --c-rn-bg:#46320F;--c-rn-ink:#FFCB7A;
-  --c-piq-bg:#3A2A55;--c-piq-ink:#D9BFFA;
-  --c-va-bg:#4F1F27;--c-va-ink:#FFA9B3;
-  --c-hor-bg:#463F0C;--c-hor-ink:#F2E27A;
-  --c-rf-bg:#4A430F;--c-rf-ink:#FF9AA6;
-  --c-ca-bg:#4A3510;--c-ca-ink:#FFD78A;
-  --c-gr-bg:#173B48;--c-gr-ink:#9BDCF2;
-  --c-en-bg:#26401A;--c-en-ink:#B5E69A;
-  --c-r-bg:#173D2B;--c-r-ink:#8FE0B4;
-  --c-off-bg:#212B26;--c-off-ink:#8F9C95;
-  --c-misc-bg:#1F2924;--c-misc-ink:#B0BDB5;
+  --c-rm-bg:#3B3170;--c-rm-ink:#D6CCFF;
+  --c-ra-bg:#16406A;--c-ra-ink:#A8D8FF;
+  --c-rn-bg:#5A3E0C;--c-rn-ink:#FFD08A;
+  --c-piq-bg:#4E2A5A;--c-piq-ink:#EEC4F5;
+  --c-va-bg:#62202B;--c-va-ink:#FFB3BC;
+  --c-hor-bg:#564C08;--c-hor-ink:#F6E57E;
+  --c-rf-bg:#5A5010;--c-rf-ink:#FFA2AD;
+  --c-ca-bg:#5C400C;--c-ca-ink:#FFDA8E;
+  --c-gr-bg:#154A5C;--c-gr-ink:#A8E2F6;
+  --c-en-bg:#2C4F1A;--c-en-ink:#BDEBA2;
+  --c-r-bg:#16503A;--c-r-ink:#98E6BC;
+  --c-off-bg:#26302B;--c-off-ink:#98A59E;
+  --c-misc-bg:#232E28;--c-misc-ink:#B8C5BD;
 
   --shadow-card:0 1px 2px rgba(0,0,0,.4), 0 14px 30px -10px rgba(0,0,0,.55);
   --shadow-modal:0 28px 70px -14px rgba(0,0,0,.7);
@@ -1563,10 +1563,10 @@ body:not(.cmp-week) .cmp-cell{height:30px}
   .month-cell.is-schoolholiday{padding-top:12px}
 }
 
-/* Pastilles de codes reliées + dégradé quand le code change (téléphone) */
+/* Pastilles reliées seulement entre jours au même code (téléphone) */
 @media (max-width:700px){
   .month-code-label.lk-l,.month-code-label.lk-r,.cmpm-day b.lk-l,.cmpm-day b.lk-r{
-    background:linear-gradient(90deg,var(--pl,var(--pb)) 0%,var(--pb) 40%,var(--pb) 60%,var(--pr,var(--pb)) 100%)!important;
+    background:var(--pb)!important;
     box-shadow:none!important;
   }
   .month-cell .month-code-label.lk-l,.month-cell .month-code-label.lk-r{align-self:stretch;margin:0;min-width:0;padding:4px 0;border-radius:0}

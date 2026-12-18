@@ -3057,15 +3057,15 @@ function cmpYearInfo(emp,c){
 
 
 
-// Pastilles de codes reliées entre jours voisins (dégradé quand le code change).
+// Pastilles reliées entre jours voisins seulement si la couleur est la même (coupure nette sinon).
 const PILL_VARS={R:'--c-r-bg',RM:'--c-rm-bg',RA:'--c-ra-bg',RN:'--c-rn-bg',PIQ:'--c-piq-bg',VA:'--c-va-bg',VJ:'--c-va-bg',HOR:'--c-hor-bg',HSR:'--c-hor-bg',RF:'--c-rf-bg',CA:'--c-ca-bg',GR:'--c-gr-bg',EN:'--c-en-bg'};
 function pillVar(code){ if(!code)return ''; return PILL_VARS[code]||'--c-misc-bg'; }
 function linkAttrs(prev,code,next){
   const own=pillVar(code); if(!own)return {cls:'',style:''};
   const p=pillVar(prev),n=pillVar(next);
   let cls='',st=`--pb:var(${own});`;
-  if(p){ cls+=' lk-l'; if(p!==own)st+=`--pl:color-mix(in srgb,var(${own}) 50%,var(${p}) 50%);`; }
-  if(n){ cls+=' lk-r'; if(n!==own)st+=`--pr:color-mix(in srgb,var(${own}) 50%,var(${n}) 50%);`; }
+  if(p===own)cls+=' lk-l';
+  if(n===own)cls+=' lk-r';
   return {cls,style:st};
 }
 
